@@ -1,0 +1,211 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <title>Quote Vault</title>
+
+  <style>
+    :root {
+      --bg: #0f172a;
+      --card: #111827;
+      --text: #e5e7eb;
+      --muted: #94a3b8;
+      --accent: #6366f1;
+    
+    }
+
+    * {
+      box-sizing: border-box;
+      font-family: Inter, system-ui, sans-serif;
+    }
+
+    body {
+      margin: 0;
+      min-height: 100vh;
+      background: linear-gradient(135deg, #0f172a, #020617);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      color: var(--text);
+    }
+
+    .app {
+      width: 800px;
+      height: 800px;
+      background: var(--card);
+      border-radius: 18px;
+      padding: 24px;
+      box-shadow: 0 20px 40px rgba(0, 0, 0, 0.6);
+    }
+
+    h1 {
+      text-align: center;
+      margin: 0 0 20px;
+      font-size: 30px;
+      letter-spacing: 0.5px;
+    }
+
+    .input-box {
+      display: flex;
+      gap: 10px;
+      margin-bottom: 18px;
+    }
+
+    input {
+      flex: 1;
+      padding: 12px 14px;
+      border-radius: 10px;
+      border: 1px solid #1f2933;
+      background: #020617;
+      color: var(--text);
+      outline: none;
+      font-size: 14px;
+    }
+
+    input::placeholder {
+      color: var(--muted);
+    }
+
+    input:focus {
+      border-color: var(--accent);
+    }
+
+    button {
+      padding: 12px 16px;
+      border-radius: 10px;
+      border: none;
+      background: var(--accent);
+      color: white;
+      font-weight: 600;
+      cursor: pointer;
+      transition: transform 0.15s, box-shadow 0.15s;
+    }
+
+    button:hover {
+      transform: translateY(-1px);
+      box-shadow: 0 8px 20px rgba(99, 102, 241, 0.4);
+    }
+
+    ul {
+      list-style: none;
+      padding: 0;
+      margin: 0;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    li {
+      background: #020617;
+      padding: 12px 14px;
+      border-radius: 12px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      border: 1px solid #1f2933;
+      animation: fadeIn 0.25s ease;
+    }
+
+    .quote-text {
+      font-size: 14px;
+      line-height: 1.4;
+      color: var(--text);
+      flex: 1;
+    }
+
+    .delete {
+      color: red;
+      font-weight: bold;
+      cursor: pointer;
+      transition: transform 0.15s;
+    }
+
+    .delete:hover {
+      transform: scale(1.15);
+    }
+
+    .empty {
+      text-align: center;
+      color: var(--muted);
+      font-size: 14px;
+      margin-top: 10px;
+    }
+   
+
+    @keyframes fadeIn {
+      from {
+        opacity: 0;
+        transform: translateY(6px);
+      }
+      to {
+        opacity: 1;
+        transform: translateY(0);
+      }
+    }
+  </style>
+</head>
+<body>
+
+  <div class="app">
+    <h1>📌 Quote Vault</h1>
+
+    <div class="input-box">
+      <input id="quoteInput" type="text" placeholder="Write something worth saving…" style="height: 60px;"/>
+      <button id="addBtn">Save</button>
+    </div>
+
+    <ul id="quoteList"></ul>
+    <p id="emptyMsg" class="empty">No quotes yet. Add one.</p>
+  </div>
+
+  <script>
+    const quoteInput = document.getElementById("quoteInput");
+    const addBtn = document.getElementById("addBtn");
+    const quoteList = document.getElementById("quoteList");
+    const emptyMsg = document.getElementById("emptyMsg");
+
+    let quotes = JSON.parse(localStorage.getItem("quotes")) || [];
+
+    function renderQuotes() {
+      quoteList.innerHTML = "";
+
+      emptyMsg.style.display = quotes.length ? "none" : "block";
+
+      quotes.forEach((quote, index) => {
+        const li = document.createElement("li");
+
+        li.innerHTML = `
+          <span class="quote-text">${quote}</span>
+          <span class="delete">✕</span>
+        `;
+
+        li.querySelector(".delete").addEventListener("click", () => {
+          quotes.splice(index, 1);
+          renderQuotes();
+        });
+
+        quoteList.appendChild(li);
+      });
+
+      localStorage.setItem("quotes", JSON.stringify(quotes));
+    }
+
+    addBtn.addEventListener("click", () => {
+      const text = quoteInput.value.trim();
+      if (!text) return;
+
+      quotes.push(text);
+      quoteInput.value = "";
+      renderQuotes();
+    });
+
+    quoteInput.addEventListener("keypress", (e) => {
+      if (e.key === "Enter") addBtn.click();
+    });
+
+    renderQuotes();
+  </script>
+
+</body>
+</html>
